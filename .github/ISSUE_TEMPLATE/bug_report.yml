@@ -1,0 +1,50 @@
+name: 报告问题
+description: 服务没起来、巡检报错、同步不对
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢你来报问题。**不需要贴任何 token、密钥或服务代码。**
+
+  - type: input
+    id: system
+    attributes:
+      label: 系统
+      placeholder: macOS 14 / Ubuntu 24.04
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: 版本
+      placeholder: Node 22.11 / pm2 7.0.1
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象
+      description: 哪个命令、什么输出、期望是什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: inspect-output
+    attributes:
+      label: 巡检输出
+      description: "pm2巡检 的完整输出（不含密钥，可直接贴）"
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 从干净状态怎么走到出问题的状态
+    validations:
+      required: false

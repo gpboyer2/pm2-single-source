@@ -1,0 +1,20 @@
+name: 提个想法
+description: 想要什么能力，或者哪里别扭
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 现在的问题
+      description: 什么场景下、你想做什么、现在做不到
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你设想的做法
+      description: 不限实现细节，说清期望行为
+    validations:
+      required: false
