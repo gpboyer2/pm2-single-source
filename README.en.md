@@ -49,6 +49,9 @@ Verify the boot flow without rebooting:
 ~/.local/bin/pm2-boot.sh
 ```
 
+Installed commands: `pm2巡检` (inspect), `pm2回滚` (rollback), `pm2sync` (commit sync — normally called
+automatically by the pm2 wrapper, you rarely run it by hand).
+
 ## Usage
 
 No extra commands in the daily loop — after install you use pm2 as usual, with one extra layer of syncing:

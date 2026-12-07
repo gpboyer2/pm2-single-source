@@ -46,6 +46,17 @@ for f in pm2-boot.sh pm2-rollback.sh; do
   say "  $f"
 done
 
+# 用户命令名（跟 README 里写的一致）
+for pair in "pm2-sync.js:pm2sync" "pm2-inspect.js:pm2巡检" "pm2-rollback.sh:pm2回滚"; do
+  src="${pair%%:*}"; dst="${pair##*:}"
+  if [ "$DRY_RUN" = "1" ]; then
+    say "  [dry-run] ln -s $src $dst"
+  else
+    ln -sf "$BIN_DIR/$src" "$BIN_DIR/$dst"
+    say "  $dst → $src"
+  fi
+done
+
 # ── 2. 拷库 ─────────────────────────────────────────────────
 say "2/4 复制库到 $LIB_DIR"
 mkdir -p "$LIB_DIR"
