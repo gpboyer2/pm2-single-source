@@ -14,22 +14,14 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
 
-function resolveLib(name) {
-  const local = path.join(__dirname, '../lib/pm2sync', name);
-  if (fs.existsSync(local)) return local;
-  return path.join(process.env.PM2SYNC_HOME
-    ? path.join(process.env.PM2SYNC_HOME, 'lib/pm2sync')
-    : path.join(os.homedir(), '.local/lib/pm2sync'), name);
-}
-
-const P = require(resolveLib('paths.js'));
+const { load } = require('./_lib.js');
+const P = load('paths.js');
 
 const ECO = P.ECO_CONFIG;
 let sanitize = null;
 try {
-  sanitize = require(resolveLib('env-sanitize.js'));
+  sanitize = load('env-sanitize.js');
 } catch { /* 清洗模块缺失时只跳过 env 检查 */ }
 
 let declared;

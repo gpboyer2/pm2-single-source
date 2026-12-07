@@ -1,13 +1,12 @@
 #!/bin/bash
 # 回滚 ecosystem.config.cjs 到某次历史备份
-#   pm2-rollback        列出最近 10 份备份
-#   pm2-rollback 2      恢复倒数第 2 份
+#   pm2回滚        列出最近 10 份备份
+#   pm2回滚 2      恢复倒数第 2 份
 set -u
 
-HOME_DIR="${PM2SYNC_HOME:-$HOME}"
-NODE="${PM2SYNC_NODE_BIN:-$HOME_DIR/.nvm/current/bin/node}"
+NODE="${PM2SYNC_NODE_BIN:-$HOME/.nvm/current/bin/node}"
 [ -x "$NODE" ] || NODE="$(command -v node 2>/dev/null)"
-PM2_HOME_DIR="${PM2SYNC_PM2_HOME:-$HOME_DIR/.pm2}"
+PM2_HOME_DIR="${PM2SYNC_PM2_HOME:-$HOME/.pm2}"
 HIST="$PM2_HOME_DIR/history"
 ECO="$PM2_HOME_DIR/ecosystem.config.cjs"
 
@@ -32,7 +31,7 @@ if [ -z "${1:-}" ]; then
     [ $i -gt 10 ] && break
   done
   echo
-  echo "用法：pm2-rollback <序号>"
+  echo "用法：pm2回滚 <序号>"
   exit 0
 fi
 

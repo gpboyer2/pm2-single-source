@@ -15,13 +15,18 @@
 
 ## bin/
 
-| 文件 | 职责 |
-|---|---|
-| `install.sh` | 装到 `~/.local`，并写 zsh 包装函数。 |
-| `pm2-sync.js` | 提交同步。运行时 → 配置。 |
-| `pm2-inspect.js` | 巡检。配置 vs 运行时。 |
-| `pm2-boot.sh` | 开机自启。全量 start 真源。 |
-| `pm2-rollback.sh` | 回滚到历史备份。 |
+| 文件 | 职责 | 装成什么命令 |
+|---|---|---|
+| `install.sh` | 装到 `~/.local`，写 zsh 包装函数。 | — |
+| `pm2-sync.js` | 提交同步。运行时 → 配置。 | `pm2sync` |
+| `pm2-inspect.js` | 巡检。配置 vs 运行时。 | `pm2巡检` |
+| `pm2-boot.sh` | 开机自启。全量 start 真源。 | `PM2进程守护` |
+| `pm2-rollback.sh` | 回滚到历史备份。 | `pm2回滚` |
+| `pm2-version.js` | 报出装的是哪个版本、装在哪。 | `pm2版本` |
+| `_lib.js` | 定位库目录。bin 里所有脚本的引导。 | — |
+
+`_lib.js` 是最底层的破局点：`bin/` 的脚本要先找到 `lib/pm2sync/` 才能加载 `paths.js`，
+而 `paths.js` 就住在 `lib/pm2sync/` 里 —— 鸡生蛋问题靠它解决。
 
 ## lib/pm2sync/
 
@@ -32,14 +37,27 @@
 | `config-io.js` | 配置块解析与改写（字符串感知、无损）。 | 无 |
 | `sync-core.js` | 对齐规则（纯函数）。 | `env-sanitize`、`config-io` |
 
-依赖是单向的：`sync-core` → `config-io` / `env-sanitize` → `paths`。
+依赖是单向的：`sync-core` → `config-io` / `env-sanitize`。
 不要反向依赖，也不要让 `lib/` 里的模块 `require` `bin/`。
+
+## 安装布局
+
+一份文件都不散落：
+
+```
+~/.local/share/pm2-single-source/   唯一运行时根（bin/ lib/ share/ docs/）
+~/.local/bin/                        只有软链接
+```
+
+`~/.local/bin/` 里放实体文件是错的 —— 会出现两套代码各跑各的。
+加新命令时：在 `bin/install.sh` 的 `COMMANDS` 里加一行"命令名:源文件"。
 
 ## 命名
 
 - 脚本用 kebab-case（`pm2-sync.js`、`pm2-boot.sh`）。
 - 库文件用 kebab-case（`config-io.js`）。
-- 装到 `~/.local/bin` 之后用户敲的命令不带扩展名（`pm2巡检`、`pm2回滚`）。
+- 装完用户敲的命令不带扩展名，中文命令名保持与大家口头叫的一致
+  （`PM2进程守护`、`pm2巡检`、`pm2回滚`）。
 
 ## 加新文件时
 

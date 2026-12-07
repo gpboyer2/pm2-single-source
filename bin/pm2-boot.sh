@@ -10,21 +10,22 @@
 #   这里只认文件 —— 全量 start，起不来看日志，不再靠快照兜底。
 #
 # 手动验证（不用重启电脑）：
-#   ./bin/pm2-boot.sh
+#   PM2进程守护
 # 一致性巡检：
-#   ./bin/pm2-inspect.sh
+#   pm2巡检
 #
 # 注意：不要重跑 pm2 startup，它会把 plist 启动项改回 /bin/sh -c，覆盖指向本脚本的配置。
 
 set -u
 
 # ── 路径（可被环境变量覆盖）──────────────────────────────────
-HOME_DIR="${PM2SYNC_HOME:-$HOME}"
-NODE="${PM2SYNC_NODE_BIN:-$HOME_DIR/.nvm/current/bin/node}"
+# PREFIX 是 ~/.local 这一层；node 与 pm2 默认在 ~/.nvm/current 下。
+PREFIX="${PM2SYNC_PREFIX:-$HOME/.local}"
+NODE="${PM2SYNC_NODE_BIN:-$HOME/.nvm/current/bin/node}"
 [ -x "$NODE" ] || NODE="$(command -v node 2>/dev/null)"
-PM2="${PM2SYNC_PM2_BIN:-$HOME_DIR/.nvm/current/lib/node_modules/pm2/bin/pm2}"
+PM2="${PM2SYNC_PM2_BIN:-$HOME/.nvm/current/lib/node_modules/pm2/bin/pm2}"
 [ -f "$PM2" ] || PM2="$(command -v pm2 2>/dev/null)"
-PM2_HOME_DIR="${PM2SYNC_PM2_HOME:-$HOME_DIR/.pm2}"
+PM2_HOME_DIR="${PM2SYNC_PM2_HOME:-$HOME/.pm2}"
 ECO="$PM2_HOME_DIR/ecosystem.config.cjs"
 LOG="$PM2_HOME_DIR/boot.log"
 

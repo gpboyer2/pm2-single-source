@@ -13,19 +13,10 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-// 库既可以跟着仓库走（开发），也可以装到 ~/.local/lib/pm2sync（使用）。
-// 优先用仓库内的，其次用已安装的。
-function resolveLib(name) {
-  const local = path.join(__dirname, '../lib/pm2sync', name);
-  if (fs.existsSync(local)) return local;
-  return path.join(process.env.PM2SYNC_HOME
-    ? path.join(process.env.PM2SYNC_HOME, 'lib/pm2sync')
-    : path.join(require('os').homedir(), '.local/lib/pm2sync'), name);
-}
-
-const P = require(resolveLib('paths.js'));
-const { computePlan } = require(resolveLib('sync-core.js'));
-const cio = require(resolveLib('config-io.js'));
+const { load } = require('./_lib.js');
+const P = load('paths.js');
+const { computePlan } = load('sync-core.js');
+const cio = load('config-io.js');
 
 // ── 参数 ─────────────────────────────────────────────────────
 const argv = process.argv.slice(2);

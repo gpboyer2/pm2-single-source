@@ -46,11 +46,42 @@ pm2 save    # commit once
 Verify the boot flow without rebooting:
 
 ```bash
-~/.local/bin/pm2-boot.sh
+PM2进程守护
 ```
 
-Installed commands: `pm2巡检` (inspect), `pm2回滚` (rollback), `pm2sync` (commit sync — normally called
-automatically by the pm2 wrapper, you rarely run it by hand).
+### Commands
+
+| Command | What it does |
+|---|---|
+| `PM2进程守护` | boot: start everything the source file declares |
+| `pm2巡检` | inspect: what's declared, what's running, where they differ |
+| `pm2巡检 --clean-env` | also strips tool pollution from env |
+| `pm2回滚` | restore a previous backup |
+| `pm2sync` | commit sync (normally called by the pm2 wrapper) |
+| `pm2版本` | which version is installed, and where |
+
+### Where it installs
+
+Nothing is scattered. All executables live under **one root**; `~/.local/bin/` holds only symlinks:
+
+```
+~/.local/share/pm2-single-source/     single runtime root
+├── bin/      executables (5 + bootstrap)
+├── lib/      libraries
+├── share/    VERSION (which build is installed)
+└── docs/     docs travel with the version
+
+~/.local/bin/                          symlinks only
+├── PM2进程守护 → ../share/pm2-single-source/bin/pm2-boot.sh
+├── pm2巡检     → ../share/pm2-single-source/bin/pm2-inspect.js
+└── ...
+```
+
+The source is the single truth — edit it, run `./bin/install.sh`, and the change lands.
+You never end up with two copies drifting apart. `pm2版本` reports which build is running.
+
+Reinstalling is idempotent. `./bin/install.sh --uninstall` removes the links and the install root
+(leaving `~/.pm2/` untouched).
 
 ## Usage
 
