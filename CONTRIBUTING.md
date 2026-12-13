@@ -1,61 +1,41 @@
-# 参与贡献
+# 贡献指南
 
-感谢你愿意改。
+欢迎以插件 / 示例 / 文档的形式贡献。
 
-## 提 issue
+## 允许
 
-**最有价值的反馈是「某个服务开机没起来」或「`pm2巡检` 报了我看不懂的问题」** ——
-因为这说明配置和实际之间有落差，而修好它对所有人都有用。
+- 在 `plugins/`、`examples/`、`docs/` 下新增内容
 
-提 issue 时请附上：
+## 不允许（PR Guard 会拦）
 
-1. **你的系统**：macOS 还是 Linux，Node.js 与 pm2 的版本
-2. **现象**：报什么错、哪个命令报的、期望是什么
-3. **相关输出**：`pm2巡检` 的完整输出（它不含密钥，可以直接贴）
-4. 如果能截图，附一张
+- 改 `.github/`、发布脚本、核心代码、依赖
+- 改版本号（由发布流程维护）
+- 删除文件（确需删除，由维护者加 label `allow-deletions`）
+- PR 标题、分支名不符合下方命名规范
 
-不需要贴你的服务代码、配置里的 `env` 值、任何 token。
+## 命名规范
 
-## 改代码
+所有对外标识共用一套 type 词表：
 
-```bash
-git clone https://github.com/gpboyer2/pm2-single-source.git
-cd pm2-single-source
-```
+`feat|fix|refactor|docs|chore|test|perf|build|ci|style|hotfix|revert`
 
-改完记得自检：
+### 分支名
 
-```bash
-node tests/pm2sync.test.js     # 单元测试
-node --check bin/pm2-sync.js    # 语法
-bash -n bin/pm2-boot.sh         # shell 语法
-```
+`<type>/<issue>-<slug>` 或 `<type>/<slug>`
 
-## 几条约定
+- type 取自上面的词表；
+- slug 全小写 kebab-case（字母数字，用 `-` 连接），2–50 个字符；
+- issue 号为可选前缀；
+- 例：`feat/123-login-oauth`、`fix/1666-dola-conflict`、`refactor/spec-arch-lib-utils`；
+- 长驻分支（main / dev / develop …）与机器人分支（release-please / dependabot / renovate）自动放行。
 
-**配置解析不要用正则扫全文。** `lib/pm2sync/config-io.js` 做的是字符串感知的括号配对 ——
-env 的值里可能出现 `}`、`]`、甚至一整段假的 app 块，正则会误切。
-改这个文件前先看 `tests/pm2sync.test.js` 里的对应用例。
+### PR 标题 / commit
 
-**布尔值必须写成裸字面量。** `autostart: false`，不是 `autostart: 'false'` ——
-后者在 JS 里是非空字符串，等于真，语义完全反过来。
+`type(scope): 摘要`
 
-**路径不要硬编码。** 所有跟机器相关的取值走 `lib/pm2sync/paths.js`，由环境变量覆盖。
+- 合并只允许 Squash，PR 标题会成为最终 commit 消息；
+- 多提交时仍用一个 type(scope)，摘要写全部改动，不能照抄其中一条 subject。
 
-**不要引入"聪明"的推断。** 这套东西的价值就在于行为可预测：
-只有人手动敲的命令才会改配置，崩溃不会。
+### 发布 tag
 
-## 提交前检查（pre-commit）
-
-装上钩子后，每次 `git commit` 会自动跑检查，不通过就拦下提交：
-
-```bash
-node scripts/ensure-githooks.mjs    # 装一次即可（写 core.hooksPath）
-```
-
-| 检查 | 管什么 |
-|---|---|
-| `check-comment-limit.mjs` | 注释块行数：文件头 ≤12、函数 ≤8、普通 ≤3；只写作用不写「为什么」 |
-| `check-md-filler.mjs` | md 里的 AI 套话（删掉后句子不变的填充词） |
-| `check-layout.mjs` | 目录与文件是否落在 `docs/agents/LAYOUT.md` 登记范围内 |
-| `check-secrets.mjs` | 是否混入了密钥、token、本机绝对路径 |
+`v<semver>`，例如 `v1.4.2`。
