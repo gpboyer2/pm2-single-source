@@ -51,10 +51,13 @@ pm2 崩溃自愈走 daemon 内部路径，不经过同步器。所以：
 - **自动提交只在交互式终端有效**。它靠 `.zshrc` 里的 `pm2()` 包装函数。
   GUI、cron、非交互脚本里的 `pm2 save` 绕不过去 —— 那种情况靠 `boot.log`
   和 `pm2巡检` 兜底。
-- **`autostart: false` 是"黏"的**。已经登记为 `autostart:false` 的进程，
-  直接 `pm2 start <name>` 拉不起来（executeApp 被 autostart 拦死，pm2 却报
-  "Process successfully started"）。恢复要先改配置去掉 `autostart: false`，
-  再 `pm2 start ecosystem --only <name>`。
+- **`autostart: false` 是"黏"的，但已自动处理**。已经登记为 `autostart:false`
+  的进程，直接 `pm2 start <name>` 会被 executeApp 拦成 stopped，pm2 却报
+  "Process successfully started"。现在 zsh 包装函数会把原命令传给 `pm2sync`，
+  由 `lib/pm2sync/revive.js` 认出被点名的这类进程 → 去配置里的 `autostart:false`
+  → `pm2 start ecosystem --only <names>` 重新下发 → 看到真正 online 才算成功。
+  改包装函数时别把参数丢了（`_pm2_sync "$@"`），否则这一步收不到命令。
+  只认显式点名的 start/restart；`pm2巡检 --check` 和全量 ecosystem start 不会顺手拉停用项。
 - **env 只在新增应用时清洗**。已有应用的 env 是"人写的意图"，同步器不覆盖它，
   所以脏东西不会自愈。`pm2巡检 --clean-env` 可以手动清。
 - **清洗只认精确路径片段**，宁可漏不可错删用户自己的 PATH。

@@ -8,6 +8,7 @@ Make pm2's boot behavior depend on exactly one file: `~/.pm2/ecosystem.config.cj
 
 - **One file decides**: what starts at boot is read only from `ecosystem.config.cjs`. No second list, no reverse-engineering from `dump.pm2`.
 - **Stop and delete differ**: `pm2 stop` keeps the declaration but skips it at boot (`autostart: false`); `pm2 delete` removes it entirely. A stopped service won't sneak back on the next reboot.
+- **`start` stops lying**: pm2 silently turns a manual `start` of an `autostart: false` app into a stopped process while still reporting success. A manual `pm2 start <id|name>` now removes that block, relaunches it, and only reports success after it is really online; only the targets you named are touched.
 - **A crash is not a stop**: when a service crashes on its own the config stays untouched — only a `stop` / `start` you typed counts as intent.
 - **Backed up before writing**: every commit backs up to `~/.pm2/history/` first, validates afterwards, and rolls back if validation fails.
 - **Diagnosable**: one command shows what the config declares, what actually runs, and where they differ.
