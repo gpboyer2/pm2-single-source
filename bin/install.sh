@@ -160,6 +160,8 @@ cat >"$BLOCK_FILE" <<'ZSHBLOCK'
 # ══ pm2 提交同步 ══
 # save / delete / stop / start 之后自动对齐唯一真源 ~/.pm2/ecosystem.config.cjs。
 # 手动 stop = "开机别起它"（写 autostart:false），手动 start = 恢复自启。
+# start / restart 会把原命令传给同步器：被 autostart:false 拦住（pm2 假报成功）时
+# 自动拉回，不用再手动改配置。
 # 崩溃自愈走 pm2 内部路径，不经过这里。
 _pm2_sync() { "${PM2SYNC_NODE_BIN:-node}" "${PM2SYNC_BIN_DIR:-$HOME/.local/bin}/pm2sync" "$@" 2>&1 | sed 's/^/  /' }
 pm2() {
@@ -168,7 +170,7 @@ pm2() {
   local sub="${1:-}"
   (( rc != 0 )) && return $rc
   case "$sub" in
-    save|delete|del|stop|start|restart) _pm2_sync ;;
+    save|delete|del|stop|start|restart) _pm2_sync "$@" ;;
   esac
   return $rc
 }

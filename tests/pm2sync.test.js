@@ -9,6 +9,7 @@ const LIB = path.join(__dirname, '..', 'lib', 'pm2sync');
 const cio = require(path.join(LIB, 'config-io.js'));
 const { computePlan, renderApp } = require(path.join(LIB, 'sync-core.js'));
 const { sanitizeEnv, cleanPathValue } = require(path.join(LIB, 'env-sanitize.js'));
+const { resolveRevive } = require(path.join(LIB, 'revive.js'));
 
 let pass = 0, fail = 0;
 function t(name, fn) {
@@ -18,6 +19,7 @@ function t(name, fn) {
 function section(s) { console.log('\n' + s); }
 
 const HOME = require('os').homedir();
+const ECO = path.join(HOME, '.pm2', 'ecosystem.config.cjs');
 
 const wrap = (body) => `// header comment\nmodule.exports = {\n  apps: [\n${body}  ],\n};\n`;
 const blk = (name, extra = '') => `    {\n      name: '${name}',\n      script: '/tmp/${name}.js',\n      cwd: '/tmp',\n${extra}      autorestart: true,\n      env: {\n        HOME: '${HOME}',\n      },\n    },\n`;
@@ -281,6 +283,81 @@ t('写出的配置里 autostart 是布尔而不是字符串', () => {
   const cfg = require(tmp);
   assert.strictEqual(typeof cfg.apps[0].autostart, 'boolean', '必须是布尔');
   fs.unlinkSync(tmp);
+});
+
+// ─────────────────────────────────────────────────────────────
+section('revive：认出被 autostart:false 拦住的目标');
+
+const liveP = (id, name, status, autostart) => ({
+  pm_id: id,
+  name,
+  pm2_env: { status, autostart },
+});
+const liveMix = [
+  liveP(0, 'a', 'stopped', false),
+  liveP(1, 'b', 'online', false),
+  liveP(2, 'c', 'stopped', true),
+  liveP(3, 'd', 'stopped', false),
+];
+const revive = (argv, extra = {}) =>
+  resolveRevive({ argv, live: liveMix, ecoPath: ECO, ecoNames: ['a', 'b', 'c', 'd'], ...extra }).names;
+
+t('按 id 点名，只回被拦住的', () => {
+  assert.deepStrictEqual(revive(['start', '0']), ['a']);
+});
+
+t('多个 id 一起点名', () => {
+  assert.deepStrictEqual(revive(['start', '0', '1', '2', '3']), ['a', 'd']);
+});
+
+t('按名字 start / restart 同样认', () => {
+  assert.deepStrictEqual(revive(['start', 'd']), ['d']);
+  assert.deepStrictEqual(revive(['restart', 'a']), ['a']);
+});
+
+t('all 只拉被拦住的 stopped', () => {
+  assert.deepStrictEqual(revive(['start', 'all']), ['a', 'd']);
+});
+
+t('只拉点名的，不连带别的停用项', () => {
+  assert.deepStrictEqual(revive(['start', '0']), ['a']);
+  assert.ok(!revive(['start', '0']).includes('d'));
+});
+
+t('不是 start / restart 不碰', () => {
+  assert.deepStrictEqual(revive(['stop', '0']), []);
+  assert.deepStrictEqual(revive(['delete', '0']), []);
+  assert.deepStrictEqual(revive(['save']), []);
+});
+
+t('online 和 autostart 不为 false 的都不动', () => {
+  assert.deepStrictEqual(revive(['start', 'b']), []);
+  assert.deepStrictEqual(revive(['start', '2']), []);
+});
+
+t('errored 且被 autostart:false 关住的也能拉回', () => {
+  const live = [...liveMix, liveP(4, 'e', 'errored', false)];
+  assert.deepStrictEqual(
+    resolveRevive({ argv: ['start', '4'], live, ecoPath: ECO, ecoNames: ['a', 'b', 'c', 'd', 'e'] }).names,
+    ['e']
+  );
+});
+
+t('选项带值时不在选项值里猜 id', () => {
+  assert.deepStrictEqual(revive(['start', '--watch-delay', '0']), []);
+});
+
+t('认不得的选项整条放弃', () => {
+  assert.deepStrictEqual(revive(['start', '0', '--some-unknown-flag']), []);
+});
+
+t('ecosystem --only 点名才拉', () => {
+  assert.deepStrictEqual(revive(['start', ECO, '--only', 'a,c']), ['a']);
+  assert.deepStrictEqual(revive(['start', ECO, '--only=a,d']), ['a', 'd']);
+});
+
+t('ecosystem 全量 start 不扩大意图', () => {
+  assert.deepStrictEqual(revive(['start', ECO]), []);
 });
 
 console.log(`\n通过 ${pass}，失败 ${fail}`);
