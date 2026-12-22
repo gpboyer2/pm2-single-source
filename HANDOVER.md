@@ -12,7 +12,7 @@ pm2 的开机行为只由一份文件决定：`~/.pm2/ecosystem.config.cjs`。
 - 脚本：`bin/`（安装器、提交同步、巡检、开机、回滚）
 - 库：`lib/pm2sync/`（路径探测、env 清洗、配置解析、对齐规则）
 - 文档：`README.md`（中文）/ `README.en.md`（英文）
-- 远程：`https://github.com/gpboyer2/pm2-single-source`（MIT，main 分支）
+- 远程：`https://github.com/gpboyer2/pm2-single-source`（MITNC-1.0，main 分支）
 
 ---
 
